@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Pastor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <header class="hero">
+        <span class="badge">Admin</span>
+        <h1>Painel do pastor</h1>
+        <p>Gerencie os pedidos e acompanhe os agendamentos em tempo real.</p>
+      </header>
+
+      <form id="loginForm" class="form">
+        <label>Senha do admin
+          <input type="password" name="password" required />
+        </label>
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+
+      <div id="adminArea" class="hidden">
+        <div class="toolbar">
+          <button id="reloadBtn" class="btn-primary">Atualizar</button>
+          <button id="logoutBtn" class="secondary">Sair</button>
+        </div>
+        <div id="appointments" class="list"></div>
+      </div>
+
+      <div id="adminMessage" class="result hidden"></div>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

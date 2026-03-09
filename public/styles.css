@@ -1,0 +1,287 @@
+﻿:root {
+  --text: #f2f7ff;
+  --muted: #d7e3f5;
+  --primary: #1f8f5f;
+  --primary-hover: #18734d;
+  --secondary: #2f4866;
+  --secondary-hover: #22364d;
+  --input-border: #c9d7e5;
+  --input-focus: #6cb994;
+  --ok-bg: #ddf7ea;
+  --ok-text: #0f6241;
+  --error-bg: #ffe3e3;
+  --error-text: #8f2222;
+  --card-bg: rgba(10, 19, 35, 0.72);
+  --card-border: rgba(255, 255, 255, 0.2);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Manrope", "Trebuchet MS", sans-serif;
+  color: var(--text);
+  background:
+    linear-gradient(rgba(7, 14, 26, 0.62), rgba(7, 14, 26, 0.7)),
+    url("/assets/church-bg.jpg") center center / cover no-repeat fixed;
+}
+
+.container {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.card {
+  width: min(780px, 100%);
+  backdrop-filter: blur(8px);
+  background: var(--card-bg);
+  border-radius: 24px;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  animation: rise 0.45s ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero {
+  margin-bottom: 14px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(184, 212, 255, 0.45);
+  background: rgba(235, 243, 255, 0.18);
+  color: #e8f2ff;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+h1 {
+  margin: 10px 0 6px;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.form {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.split {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--input-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #10233c;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 4px rgba(108, 185, 148, 0.2);
+}
+
+button {
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.18s ease;
+}
+
+button:hover {
+  filter: brightness(0.95);
+}
+
+button:active {
+  transform: translateY(1px) scale(0.998);
+}
+
+.btn-primary,
+button:not(.secondary) {
+  background: var(--primary);
+  color: #fff;
+}
+
+.secondary {
+  background: var(--secondary);
+  color: #fff;
+}
+
+.secondary:hover {
+  background: var(--secondary-hover);
+}
+
+.hidden {
+  display: none;
+}
+
+.result {
+  margin-top: 14px;
+  border-radius: 14px;
+  padding: 12px;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+
+.result a {
+  color: inherit;
+}
+
+.result.ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-color: #b8e7cd;
+}
+
+.result.error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-color: #f8baba;
+}
+
+.toolbar {
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.item {
+  border: 1px solid rgba(217, 228, 240, 0.35);
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(5, 14, 28, 0.45);
+}
+
+.item h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+}
+
+.item p {
+  margin: 6px 0;
+  color: #d2deef;
+}
+
+.item footer {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 30px;
+  }
+
+  .split {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .item footer {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (max-width: 639px) {
+  .container {
+    padding: 12px;
+    align-items: start;
+  }
+
+  .card {
+    border-radius: 18px;
+    margin-top: 8px;
+    padding: 16px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-size: 16px;
+  }
+
+  .btn-primary,
+  button:not(.secondary),
+  .secondary {
+    min-height: 48px;
+  }
+}
+
+.whatsapp-btn {
+  background: #16a34a;
+  color: #fff;
+}
+
+.whatsapp-btn:hover {
+  background: #15803d;
+}
+

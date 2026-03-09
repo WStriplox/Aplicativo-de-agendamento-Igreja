@@ -1,0 +1,57 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento Pastoral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <header class="hero">
+        <span class="badge">Igreja</span>
+        <h1>Agendamento pastoral</h1>
+        <p id="subtitle">Preencha o formulario para solicitar um horario de atendimento.</p>
+      </header>
+
+      <form id="appointmentForm" class="form">
+        <label>Nome completo
+          <input type="text" name="name" autocomplete="name" required />
+        </label>
+
+        <label>Telefone (WhatsApp)
+          <input type="tel" name="phone" autocomplete="tel" required />
+        </label>
+
+        <label>Email (opcional)
+          <input type="email" name="email" autocomplete="email" />
+        </label>
+
+        <div class="split">
+          <label>Data desejada
+            <input type="date" name="date" required />
+          </label>
+
+          <label>Horario desejado
+            <input type="time" name="time" required />
+          </label>
+        </div>
+
+        <label>Motivo do atendimento
+          <textarea name="reason" rows="4" required></textarea>
+        </label>
+
+        <button type="submit" class="btn-primary">Enviar pedido</button>
+      </form>
+
+      <div id="result" class="result hidden"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
