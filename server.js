@@ -9,6 +9,7 @@ const nodemailer = require("nodemailer");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "data", "appointments.json");
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "*";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "123456";
 const PASTOR_NAME = process.env.PASTOR_NAME || "Pastor";
@@ -17,9 +18,22 @@ const PASTOR_WHATSAPP = (process.env.PASTOR_WHATSAPP || "").replace(/\D/g, "");
 
 const sessions = new Map();
 
+function applyCors(res) {
+  res.setHeader("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+}
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use((req, res, next) => {
+  applyCors(res);
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 function readAppointments() {
   try {
@@ -58,7 +72,7 @@ function createEmailTransport() {
 
 async function notifyPastor(appointment) {
   const text = [
-    `Novo agendamento pastoral`,
+    "Novo agendamento pastoral",
     `Nome: ${appointment.name}`,
     `Telefone: ${appointment.phone}`,
     `Email: ${appointment.email || "Nao informado"}`,
@@ -103,30 +117,30 @@ async function notifyPastor(appointment) {
   };
 }
 
-function getCookieValue(header, key) {
-  if (!header) return "";
-
-  const parts = header.split(";").map((p) => p.trim());
-  for (const part of parts) {
-    const [k, v] = part.split("=");
-    if (k === key) return decodeURIComponent(v || "");
-  }
-  return "";
-}
-
 function adminOnly(req, res, next) {
-  const token = getCookieValue(req.headers.cookie || "", "admin_token");
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice("Bearer ".length).trim()
+    : "";
+
   if (!token || !sessions.has(token)) {
     return res.status(401).json({ error: "Nao autenticado" });
   }
+
+  req.adminToken = token;
   next();
 }
+
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true, service: "agenda-pastoral-backend" });
+});
 
 app.get("/api/config", (req, res) => {
   res.json({
     pastorName: PASTOR_NAME,
     hasWhatsapp: Boolean(PASTOR_WHATSAPP),
-    hasEmail: Boolean(PASTOR_EMAIL)
+    hasEmail: Boolean(PASTOR_EMAIL),
+    frontendOrigin: FRONTEND_ORIGIN
   });
 });
 
@@ -172,21 +186,11 @@ app.post("/api/admin/login", (req, res) => {
   const token = crypto.randomBytes(24).toString("hex");
   sessions.set(token, { createdAt: Date.now() });
 
-  res.setHeader(
-    "Set-Cookie",
-    `admin_token=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax`
-  );
-
-  res.json({ ok: true });
+  res.json({ ok: true, token });
 });
 
 app.post("/api/admin/logout", adminOnly, (req, res) => {
-  const token = getCookieValue(req.headers.cookie || "", "admin_token");
-  sessions.delete(token);
-  res.setHeader(
-    "Set-Cookie",
-    "admin_token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax"
-  );
+  sessions.delete(req.adminToken);
   res.json({ ok: true });
 });
 

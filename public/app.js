@@ -1,4 +1,12 @@
-﻿const form = document.getElementById("appointmentForm");
+﻿const API_BASE_URL = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL
+  ? window.APP_CONFIG.API_BASE_URL
+  : "").replace(/\/$/, "");
+
+function apiUrl(path) {
+  return `${API_BASE_URL}${path}`;
+}
+
+const form = document.getElementById("appointmentForm");
 const result = document.getElementById("result");
 const subtitle = document.getElementById("subtitle");
 
@@ -10,7 +18,7 @@ function showMessage(type, html) {
 
 async function loadConfig() {
   try {
-    const res = await fetch("/api/config");
+    const res = await fetch(apiUrl("/api/config"));
     const data = await res.json();
     subtitle.textContent = `Pedido enviado para ${data.pastorName}.`;
   } catch {
@@ -25,7 +33,7 @@ form.addEventListener("submit", async (e) => {
   const payload = Object.fromEntries(formData.entries());
 
   try {
-    const res = await fetch("/api/appointments", {
+    const res = await fetch(apiUrl("/api/appointments"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -38,17 +46,9 @@ form.addEventListener("submit", async (e) => {
       return;
     }
 
-    let links = "";
-    if (data.notify.whatsappUrl) {
-      links += `<p><a href="${data.notify.whatsappUrl}" target="_blank" rel="noreferrer">Abrir WhatsApp do pastor</a></p>`;
-    }
-    if (data.notify.mailtoUrl) {
-      links += `<p><a href="${data.notify.mailtoUrl}">Abrir e-mail para o pastor</a></p>`;
-    }
-
     showMessage(
       "ok",
-      `<strong>Pedido enviado com sucesso.</strong><br />A equipe pastoral entrara em contato.<br />${links}`
+      "<strong>Pedido enviado com sucesso.</strong><br />A equipe pastoral entrara em contato."
     );
 
     form.reset();

@@ -1,4 +1,22 @@
-﻿const loginForm = document.getElementById("loginForm");
+﻿const API_BASE_URL = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL
+  ? window.APP_CONFIG.API_BASE_URL
+  : "").replace(/\/$/, "");
+const ADMIN_TOKEN_KEY = "agenda_pastoral_admin_token";
+
+function apiUrl(path) {
+  return `${API_BASE_URL}${path}`;
+}
+
+function getAdminToken() {
+  return localStorage.getItem(ADMIN_TOKEN_KEY) || "";
+}
+
+function getAuthHeaders() {
+  const token = getAdminToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+const loginForm = document.getElementById("loginForm");
 const adminArea = document.getElementById("adminArea");
 const adminMessage = document.getElementById("adminMessage");
 const appointmentsEl = document.getElementById("appointments");
@@ -28,10 +46,7 @@ function toWhatsappNumber(rawPhone) {
 
   if (!digits) return "";
   if (digits.startsWith("55")) return digits;
-
-  if (digits.length === 10 || digits.length === 11) {
-    return `55${digits}`;
-  }
+  if (digits.length === 10 || digits.length === 11) return `55${digits}`;
 
   return digits;
 }
@@ -51,9 +66,19 @@ function buildWhatsappUrl(item) {
 }
 
 async function loadAppointments() {
-  const res = await fetch("/api/admin/appointments");
+  const res = await fetch(apiUrl("/api/admin/appointments"), {
+    headers: getAuthHeaders()
+  });
+
+  if (res.status === 401) {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    loginForm.classList.remove("hidden");
+    adminArea.classList.add("hidden");
+    throw new Error("Sessao expirada. Entre novamente.");
+  }
+
   if (!res.ok) {
-    throw new Error("Nao autenticado");
+    throw new Error("Nao foi possivel carregar os agendamentos");
   }
 
   const items = await res.json();
@@ -94,9 +119,12 @@ async function updateStatus(id) {
   const select = document.querySelector(`select[data-id="${id}"]`);
   const status = select.value;
 
-  const res = await fetch(`/api/admin/appointments/${id}`, {
+  const res = await fetch(apiUrl(`/api/admin/appointments/${id}`), {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders()
+    },
     body: JSON.stringify({ status })
   });
 
@@ -117,7 +145,7 @@ loginForm.addEventListener("submit", async (e) => {
   const formData = new FormData(loginForm);
   const payload = Object.fromEntries(formData.entries());
 
-  const res = await fetch("/api/admin/login", {
+  const res = await fetch(apiUrl("/api/admin/login"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -130,6 +158,7 @@ loginForm.addEventListener("submit", async (e) => {
     return;
   }
 
+  localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
   loginForm.classList.add("hidden");
   adminArea.classList.remove("hidden");
   await loadAppointments();
@@ -145,10 +174,17 @@ reloadBtn.addEventListener("click", async () => {
 });
 
 logoutBtn.addEventListener("click", async () => {
-  await fetch("/api/admin/logout", { method: "POST" });
-  adminArea.classList.add("hidden");
-  loginForm.classList.remove("hidden");
-  setMessage("ok", "Sessao encerrada.");
+  try {
+    await fetch(apiUrl("/api/admin/logout"), {
+      method: "POST",
+      headers: getAuthHeaders()
+    });
+  } finally {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    adminArea.classList.add("hidden");
+    loginForm.classList.remove("hidden");
+    setMessage("ok", "Sessao encerrada.");
+  }
 });
 
 appointmentsEl.addEventListener("click", async (e) => {
@@ -170,3 +206,11 @@ appointmentsEl.addEventListener("click", async (e) => {
     setMessage("error", err.message);
   }
 });
+
+if (getAdminToken()) {
+  loginForm.classList.add("hidden");
+  adminArea.classList.remove("hidden");
+  loadAppointments().catch((err) => {
+    setMessage("error", err.message);
+  });
+}
