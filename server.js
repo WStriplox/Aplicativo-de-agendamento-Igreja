@@ -11,7 +11,11 @@ const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "data", "appointments.json");
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "*";
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "123456";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (typeof ADMIN_PASSWORD !== "string" || ADMIN_PASSWORD.trim().length === 0) {
+  console.error("ADMIN_PASSWORD deve ser configurada antes de iniciar o servidor.");
+  process.exit(1);
+}
 const PASTOR_NAME = process.env.PASTOR_NAME || "Pastor";
 const PASTOR_EMAIL = process.env.PASTOR_EMAIL || "";
 const PASTOR_WHATSAPP = (process.env.PASTOR_WHATSAPP || "").replace(/\D/g, "");

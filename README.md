@@ -6,6 +6,7 @@ App de agendamento pastoral com frontend publico e painel administrativo do past
 
 ```bash
 npm install
+# Copie .env.example para .env e configure ADMIN_PASSWORD com uma senha unica e forte.
 npm start
 ```
 
@@ -17,7 +18,7 @@ Com o servidor local ativo:
 
 Base:
 - `PORT=3001`
-- `ADMIN_PASSWORD=8igrejabetim`
+- `ADMIN_PASSWORD` (obrigatoria; configure uma senha forte e exclusiva no ambiente ou no `.env` ignorado pelo Git; nao existe senha padrao).
 - `PASTOR_NAME=Adelchi`
 - `PASTOR_WHATSAPP=553193080633`
 - `PASTOR_EMAIL=pastor@igreja.com`
@@ -53,7 +54,7 @@ window.APP_CONFIG = {
 1. Crie um `Web Service` apontando para este repositorio.
 2. Use `npm install` como build command.
 3. Use `npm start` como start command.
-4. Configure as variaveis de ambiente.
+4. Configure as variaveis de ambiente, incluindo `ADMIN_PASSWORD`, antes de iniciar o servico. Sem ela, o servidor recusa a inicializacao. Nao reutilize senhas que tenham sido publicadas no repositorio.
 5. Teste a saude em `/api/health`.
 
 Exemplo:
